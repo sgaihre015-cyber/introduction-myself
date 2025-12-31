@@ -1,68 +1,175 @@
-// Smooth scroll
-document.querySelectorAll('nav a').forEach(link => {
-    link.addEventListener('click', function(e){
-        e.preventDefault();
-        document.querySelector(this.getAttribute('href')).scrollIntoView({behavior:'smooth'});
-    });
+// Enhanced animations and interactions
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Create floating particles
+    createParticles();
+    
+    // Initialize skill progress bars
+    initSkillBars();
+    
+    // Initialize language levels
+    initLanguageLevels();
+    
+    // Scroll animations
+    initScrollAnimations();
+    
+    // Mouse trail effect
+    initMouseTrail();
+    
+    // Typing effect for name
+    typeWriterEffect();
+    
+    // Parallax effect
+    initParallax();
 });
 
-// Fade-in sections on scroll
-const faders = document.querySelectorAll('.fade-in');
-window.addEventListener('scroll', checkFade);
-function checkFade() {
-    faders.forEach(fader => {
-        const top = fader.getBoundingClientRect().top;
-        const screen = window.innerHeight / 1.2;
-        if(top < screen){
-            fader.classList.add('show');
-        }
-    });
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.width = particle.style.height = (Math.random() * 8 + 2) + 'px';
+        particle.style.animationDelay = Math.random() * 8 + 's';
+        particle.style.animationDuration = (Math.random() * 5 + 6) + 's';
+        particlesContainer.appendChild(particle);
+    }
 }
 
-// Skill bar animation
-const skills = document.querySelectorAll('.skill span');
-const skillPercents = document.querySelectorAll('.skill .percent');
-window.addEventListener('scroll', animateSkills);
-function animateSkills() {
-    const skillsSection = document.getElementById('skills').getBoundingClientRect().top;
-    if(window.innerHeight > skillsSection){
-        skills.forEach((skill, index) => {
-            const target = skill.getAttribute('data-percent');
-            let width = 0;
-            const interval = setInterval(()=>{
-                if(width >= target) clearInterval(interval);
-                skill.style.width = width + '%';
-                skillPercents[index].textContent = width + '%';
-                width++;
-            }, 20);
+function initSkillBars() {
+    const skills = document.querySelectorAll('.skills-list li[data-skill]');
+    skills.forEach(skill => {
+        const skillLevel = skill.getAttribute('data-skill');
+        skill.style.setProperty('--skill-level', `${skillLevel}%`);
+        
+        skill.addEventListener('mouseenter', () => {
+            skill.style.background = 'linear-gradient(90deg, #fff, transparent)';
         });
-        window.removeEventListener('scroll', animateSkills);
-    }
+        
+        skill.addEventListener('mouseleave', () => {
+            skill.style.background = '';
+        });
+    });
 }
 
-// Contact form submit
-document.getElementById('contactForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    alert('Thank you! I will get back to you soon.');
-    this.reset();
-});
+function initLanguageLevels() {
+    const languages = document.querySelectorAll('.lang-item[data-level]');
+    languages.forEach(lang => {
+        const level = lang.getAttribute('data-level');
+        lang.innerHTML += `<span class="level">${level}%</span>`;
+        
+        lang.addEventListener('mouseenter', function() {
+            this.style.background = 'linear-gradient(135deg, #fff, rgba(255,255,255,0.5))';
+        });
+        
+        lang.addEventListener('mouseleave', function() {
+            this.style.background = '';
+        });
+    });
+}
 
-// Particle.js initialization
-particlesJS('particles-js', {
-    "particles": {
-        "number": {"value": 80},
-        "color": {"value": "#ff6b6b"},
-        "shape": {"type": "circle"},
-        "opacity": {"value": 0.5},
-        "size": {"value": 3},
-        "line_linked": {"enable": true,"distance": 150,"color": "#ff6b6b","opacity": 0.4,"width": 1},
-        "move": {"enable": true,"speed": 2}
-    },
-    "interactivity": {
-        "detect_on": "canvas",
-        "events": {
-            "onhover": {"enable": true,"mode": "repulse"},
-            "onclick": {"enable": true,"mode": "push"}
+function initScrollAnimations() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-in');
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.section').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+function initMouseTrail() {
+    document.addEventListener('mousemove', (e) => {
+        const spark = document.createElement('div');
+        spark.className = 'mouse-spark';
+        spark.style.left = (e.clientX - 10) + 'px';
+        spark.style.top = (e.clientY - 10) + 'px';
+        document.body.appendChild(spark);
+        
+        setTimeout(() => {
+            spark.remove();
+        }, 500);
+    });
+}
+
+function typeWriterEffect() {
+    const name = document.querySelector('.name');
+    const text = name.textContent;
+    name.textContent = '';
+    
+    let i = 0;
+    function type() {
+        if (i < text.length) {
+            name.textContent += text.charAt(i);
+            i++;
+            setTimeout(type, 100);
         }
     }
-});
+    setTimeout(type, 500);
+}
+
+function initParallax() {
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const parallax = document.querySelector('.header');
+        const speed = scrolled * 0.5;
+        parallax.style.transform = `translateY(${speed}px)`;
+    });
+}
+
+// Add CSS for mouse spark (injected dynamically)
+const style = document.createElement('style');
+style.textContent = `
+    .mouse-spark {
+        position: fixed;
+        width: 6px;
+        height: 6px;
+        background: radial-gradient(circle, rgba(255,255,255,0.8), transparent);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        animation: spark 0.5s ease-out forwards;
+    }
+    
+    @keyframes spark {
+        0% {
+            transform: scale(0) rotate(0deg);
+            opacity: 1;
+        }
+        100% {
+            transform: scale(2) rotate(180deg);
+            opacity: 0;
+        }
+    }
+    
+    .level {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.8em;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .lang-item:hover .level {
+        opacity: 1;
+    }
+`;
+document.head.appendChild(style);
+
+// Continuous floating animation for hobby cards
+setInterval(() => {
+    document.querySelectorAll('.hobby-card').forEach((card, index) => {
+        card.style.transform += ` translateY(${Math.sin(Date.now() * 0.001 + index) * 3}px)`;
+    });
+}, 50);
